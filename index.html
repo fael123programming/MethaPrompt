@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MethaPrompt</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <button id="orb" aria-label="Abrir MethaPrompt; arraste para mover" title="MethaPrompt — arraste para mover"><span>m<span class="orb-dot">.</span></span></button>
+  <main id="panel" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">m<span>.</span></span><div><strong>MethaPrompt</strong><small>Suas ideias, à mão.</small></div></div>
+      <div class="top-actions"><button id="quit" class="icon" title="Sair do aplicativo" aria-label="Sair">⏻</button><button id="close" class="icon" title="Fechar painel" aria-label="Fechar painel">×</button></div>
+    </header>
+    <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar em todos os prompts" aria-label="Buscar prompts" maxlength="500"><kbd>⌕</kbd></div>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="browse" class="content">
+      <div class="section-heading"><div><span class="eyebrow">BIBLIOTECA</span><h1>Seus prompts</h1></div><button id="new-theme" class="text-button">+ Novo tema</button></div>
+      <div id="themes" class="themes" aria-label="Temas"></div>
+      <div class="list-heading"><div><span class="eyebrow" id="list-label">TEMA</span><h2 id="list-title">Selecione um tema</h2></div><div id="theme-actions" class="row-actions" hidden><button id="edit-theme" class="icon small" title="Editar tema" aria-label="Editar tema">✎</button><button id="delete-theme" class="icon small danger" title="Excluir tema" aria-label="Excluir tema">×</button></div></div>
+      <div id="prompts" class="prompts"></div>
+      <button id="new-prompt" class="add-prompt" hidden><span>＋</span> Adicionar prompt</button>
+    </section>
+    <section id="editor" class="content editor" hidden>
+      <button id="back" class="back">← Voltar</button>
+      <h1 id="editor-title"></h1>
+      <form id="form">
+        <label id="name-label" for="name">Nome</label><input id="name" required maxlength="200" autocomplete="off">
+        <div id="prompt-fields"><label for="theme-select">Tema</label><select id="theme-select"></select><label for="prompt-content">Conteúdo</label><textarea id="prompt-content" placeholder="Escreva seu prompt aqui..." maxlength="1000000"></textarea></div>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+        <button class="primary" type="submit">Salvar</button>
+      </form>
+    </section>
+    <footer><span class="status-dot"></span> Salvo neste dispositivo <span class="footer-hint">ESC para fechar</span></footer>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>

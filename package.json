@@ -1,0 +1,52 @@
+{
+  "name": "methaprompt",
+  "version": "1.0.0",
+  "description": "Prompts locais sempre à mão",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable",
+    "dist:installer": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.methaprompt.app",
+    "asar": false,
+    "productName": "MethaPrompt",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "database.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "windows.ps1",
+      "package.json",
+      "orb.html",
+      "orb.js",
+      "assets/icon.ico",
+      "assets/icon.png"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "artifactName": "MethaPrompt-atualizado-${version}.${ext}",
+    "nsis": {
+      "artifactName": "MethaPrompt-Setup-${version}.${ext}"
+    }
+  },
+  "allowScripts": {
+    "electron@39.8.10": true,
+    "electron-winstaller@5.4.0": true
+  }
+}
