@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.log
 instalador/
+native/*.exe
+native/*.build.json

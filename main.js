@@ -1,18 +1,13 @@
 const { app, BrowserWindow, ipcMain, clipboard, screen, dialog } = require('electron');
-const { execFile } = require('node:child_process');
+const windows = require('./windows-helper');
 const path = require('node:path');
 const { openDatabase } = require('./database');
 app.setName('MethaPrompt');
 if (process.platform === 'win32') app.setAppUserModelId('com.methaprompt.app');
 
-let panel, orb, db, targetHandle = 0, panelOpen = false, busy = false, quitting = false;
+let panel, orb, db, panelOpen = false, busy = false, pasting = false, quitting = false;
 const ORB = 64, PANEL_WIDTH = 400, PANEL_HEIGHT = 580;
 const icon = path.join(__dirname, 'assets', 'icon.ico');
-const helper = path.join(__dirname, 'windows.ps1');
-const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-function windows(action, handle = 0) {
-  return new Promise((resolve, reject) => execFile(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', helper, '-Action', action, '-Handle', String(handle)], { windowsHide: true, timeout: 10000 }, (error, stdout) => error ? reject(error) : resolve(stdout.trim())));
-}
 function fit(x, y, width, height) {
   const area = screen.getDisplayNearestPoint({ x: Math.round(x), y: Math.round(y) }).workArea;
   return { x: Math.round(Math.max(area.x, Math.min(x, area.x + area.width - width))), y: Math.round(Math.max(area.y, Math.min(y, area.y + area.height - height))), width, height };
@@ -33,10 +28,6 @@ async function openPanel() {
   if (panelOpen || busy) return;
   busy = true;
   try {
-    targetHandle = 0;
-    if (process.platform === 'win32') {
-      try { targetHandle = Number(await windows('capture')) || 0; } catch { /* Manual paste remains available. */ }
-    }
     if (!panel || panel.isDestroyed() || !orb || orb.isDestroyed()) return;
     positionPanel();
     panelOpen = true;
@@ -60,8 +51,6 @@ function createWindows() {
   }
   panel.on('restore', () => {
     if (!panelOpen) {
-      // The taskbar activated the panel, so its previous foreground target is unavailable.
-      targetHandle = 0;
       panelOpen = true;
       positionPanel();
       panel.webContents.send('view', 'panel');
@@ -91,6 +80,7 @@ else {
   });
   app.whenReady().then(() => {
     db = openDatabase(path.join(app.getPath('userData'), 'methaprompt.sqlite'));
+    windows.startWatching();
     ipcMain.handle('request', async (event, action, payload) => {
       const isPanel = panel && event.sender === panel.webContents && event.senderFrame === panel.webContents.mainFrame;
       const isOrb = orb && event.sender === orb.webContents && event.senderFrame === orb.webContents.mainFrame;
@@ -110,15 +100,21 @@ else {
           case 'savePrompt': value = db.savePrompt(payload); break;
           case 'deletePrompt': db.deletePrompt(payload); break;
           case 'usePrompt': {
-            const content = db.getPrompt(payload);
-            clipboard.writeText(content);
-            collapse();
+            if (pasting) break;
+            pasting = true;
             try {
-              if (process.platform !== 'win32' || !targetHandle) throw new Error('Janela de destino indisponível.');
-              await windows('paste', targetHandle);
-            } catch {
-              dialog.showMessageBox({ type: 'info', title: 'Prompt copiado', message: 'O prompt foi copiado.', detail: 'Não foi possível inserir automaticamente. Volte ao aplicativo desejado e cole o conteúdo manualmente.' });
-            }
+              const content = db.getPrompt(payload);
+              const target = windows.getTarget();
+              await clipboard.writeText(content);
+              const panelHandle = panel.getNativeWindowHandle().readUInt32LE(0);
+              try {
+                // Start the helper while the panel is focused, then minimize it once the helper is ready.
+                await windows.sendPaste(target, panelHandle, collapse);
+              } catch {
+                collapse();
+                dialog.showMessageBox({ type: 'info', title: 'Prompt copiado', message: 'O prompt foi copiado.', detail: 'Não foi possível inserir automaticamente. Volte ao aplicativo desejado e cole o conteúdo manualmente.' });
+              }
+            } finally { pasting = false; }
             break;
           }
           case 'quit': app.quit(); break;
@@ -132,6 +128,6 @@ else {
     });
     createWindows();
   }).catch(error => { dialog.showErrorBox('MethaPrompt', `Não foi possível iniciar o aplicativo.\n${error.message}`); app.quit(); });
-  app.on('before-quit', () => { quitting = true; if (db) { db.close(); db = null; } });
+  app.on('before-quit', () => { quitting = true; windows.stopWatching(); if (db) { db.close(); db = null; } });
   app.on('window-all-closed', () => app.quit());
 }

@@ -5,7 +5,7 @@ Um aplicativo desktop local para organizar prompts e inseri-los rapidamente em o
 ## Requisitos
 
 - Windows 10 ou 11 de 64 bits.
-- Node.js 22 ou superior e npm para desenvolver ou gerar o aplicativo.
+- Node.js 22.12 ou superior, npm e .NET Framework 4.x para desenvolver ou gerar o aplicativo no Windows.
 - A instalação das dependências e a geração inicial da versão desktop exigem acesso à internet. Depois disso, o aplicativo funciona offline.
 
 ## Instalar e executar
@@ -25,10 +25,10 @@ A bolinha aparece perto do canto superior direito da tela. Clique para abrir o p
 npm run dist
 ```
 
-O executável portátil será criado em `dist`. Ele pode ser aberto diretamente, sem manter o terminal aberto. Para gerar um instalador do Windows, execute `npm run dist:installer`; o arquivo `MethaPrompt-Setup-1.0.0.exe` também será criado em `dist`. Os dados ficam no perfil do usuário, em `%APPDATA%\MethaPrompt\methaprompt.sqlite`, separados do executável.
+O executável portátil será criado em `dist`. Ele pode ser aberto diretamente, sem manter o terminal aberto. Para gerar um instalador do Windows, execute `npm run dist:installer`; o arquivo `MethaPrompt-Setup-1.0.1.exe` também será criado em `dist`. A geração usa temporariamente o electron-builder `27.0.0-alpha.17` e uma substituição do `tar` para corrigir avisos de segurança nas dependências; substitua a versão alfa quando houver uma versão estável corrigida. Os dados ficam no perfil do usuário, em `%APPDATA%\MethaPrompt\methaprompt.sqlite`, separados do executável.
 
 ## Inserção automática
 
-O MethaPrompt tenta restaurar a última janela ativa e enviar `Ctrl+V` no Windows. Antes de abrir o painel pela bolinha, selecione o campo ou posicione o cursor no aplicativo de destino. Ao abrir pela barra de tarefas, o Windows já terá mudado o foco e o prompt será copiado para colagem manual. O Windows pode bloquear a restauração de foco, por exemplo entre aplicativos com níveis de privilégio diferentes; nesse caso, o conteúdo continua na área de transferência e o aplicativo avisa para colá-lo manualmente. Alguns terminais usam outro atalho para colar, como `Ctrl+Shift+V`, e podem exigir colagem manual. A área de transferência é substituída pelo prompt selecionado. A inserção depende de o aplicativo de destino aceitar `Ctrl+V`; não é possível confirmar que ele aceitou o texto.
+O MethaPrompt tenta restaurar a última janela ativa e enviar `Ctrl+V` no Windows. Antes de abrir o painel pela bolinha ou pela barra de tarefas, selecione o campo ou posicione o cursor no aplicativo de destino. O aplicativo acompanha as mudanças de janela ativa para tentar restaurar o destino, sem ler o conteúdo da janela. O Windows pode bloquear a restauração de foco, por exemplo entre aplicativos com níveis de privilégio diferentes; nesse caso, o conteúdo continua na área de transferência e o aplicativo avisa para colá-lo manualmente. Alguns terminais usam outro atalho para colar, como `Ctrl+Shift+V`, e podem exigir colagem manual. A área de transferência é substituída pelo prompt selecionado. A inserção depende de o aplicativo de destino aceitar `Ctrl+V`; não é possível confirmar que ele aceitou o texto.
 
 A implementação de inserção automática é específica para Windows. Em outros sistemas, o conteúdo é copiado e uma mensagem orienta a colagem manual; a geração portátil configurada também é para Windows.
